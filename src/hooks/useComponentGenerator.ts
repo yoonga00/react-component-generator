@@ -1,6 +1,8 @@
 import { useState, useCallback } from 'react';
 import type { GeneratedComponent, GenerationEvent, Provider } from '../types';
 import { readSseData } from '../utils/sse';
+import { restoreComponents } from '../utils/workspaceStorage';
+import { useLocalStorage } from './useLocalStorage';
 
 interface UseComponentGeneratorReturn {
   components: GeneratedComponent[];
@@ -13,7 +15,7 @@ interface UseComponentGeneratorReturn {
 }
 
 export function useComponentGenerator(): UseComponentGeneratorReturn {
-  const [components, setComponents] = useState<GeneratedComponent[]>([]);
+  const [components, setComponents] = useLocalStorage('components', [], restoreComponents);
   const [pendingComponent, setPendingComponent] = useState<GeneratedComponent | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,15 +61,15 @@ export function useComponentGenerator(): UseComponentGeneratorReturn {
     } finally {
       setPendingComponent(null);
     }
-  }, []);
+  }, [setComponents]);
 
   const removeComponent = useCallback((id: string) => {
     setComponents((prev) => prev.filter((c) => c.id !== id));
-  }, []);
+  }, [setComponents]);
 
   const clearAll = useCallback(() => {
     setComponents([]);
-  }, []);
+  }, [setComponents]);
 
   return { components, pendingComponent, isLoading: pendingComponent !== null, error, generate, removeComponent, clearAll };
 }

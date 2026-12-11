@@ -173,6 +173,37 @@
   margin-top: 20px;
 }
 
+.prompt-history {
+  margin-top: 12px;
+}
+
+.prompt-history summary {
+  padding: 6px 0;
+  color: var(--gold);
+  font: 400 13px/1.4 var(--pixel);
+  cursor: pointer;
+}
+
+.prompt-history summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.prompt-history ul {
+  display: grid;
+  gap: 4px;
+  max-height: 180px;
+  margin: 4px 0 0;
+  padding: 3px;
+  overflow: auto;
+  list-style: none;
+}
+
+.prompt-history .example-button {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
 .prompt-examples h3,
 .settings-panel h2,
 .results-header h2 {

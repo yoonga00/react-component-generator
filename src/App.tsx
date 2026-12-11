@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { PromptInput } from './components/PromptInput';
 import { ComponentCard } from './components/ComponentCard';
 import { useComponentGenerator } from './hooks/useComponentGenerator';
+import { useLocalStorage } from './hooks/useLocalStorage';
 import type { Provider } from './types';
+import { DEFAULT_SETTINGS, restorePromptHistory, restoreSettings } from './utils/workspaceStorage';
 import './App.css';
 
 const PROVIDER_CONFIG = {
@@ -12,10 +14,10 @@ const PROVIDER_CONFIG = {
 
 function App() {
   const keyInput = useRef<HTMLInputElement>(null);
-  const [apiKey, setApiKey] = useState('');
+  const [{ provider, apiKeys }, setSettings] = useLocalStorage('settings', DEFAULT_SETTINGS, restoreSettings);
+  const [promptHistory, setPromptHistory] = useLocalStorage('prompt-history', [], restorePromptHistory);
   const [showKey, setShowKey] = useState(false);
   const [keyError, setKeyError] = useState(false);
-  const [provider, setProvider] = useState<Provider>('google');
   const [envKeys, setEnvKeys] = useState<Record<Provider, boolean>>({
     anthropic: false,
     google: false,
@@ -31,6 +33,7 @@ function App() {
       .catch(() => {});
   }, []);
 
+  const apiKey = apiKeys[provider];
   const hasEnvKey = envKeys[provider];
   const handleGenerate = (prompt: string) => {
     const key = apiKey.trim();
@@ -40,12 +43,12 @@ function App() {
       return;
     }
     setKeyError(false);
+    setPromptHistory((history) => [prompt, ...history.filter((entry) => entry !== prompt)]);
     generate(prompt, key || undefined, provider);
   };
 
   const handleProviderChange = (newProvider: Provider) => {
-    setProvider(newProvider);
-    setApiKey('');
+    setSettings((settings) => ({ ...settings, provider: newProvider }));
     setKeyError(false);
     setShowKey(false);
   };
@@ -62,7 +65,7 @@ function App() {
 
       <main className="workspace">
         <div className="composer-panel">
-          <PromptInput onGenerate={handleGenerate} isLoading={isLoading} />
+          <PromptInput onGenerate={handleGenerate} isLoading={isLoading} history={promptHistory} />
 
           <section className="settings-panel" aria-labelledby="settings-title">
             <h2 id="settings-title">실행 설정</h2>
@@ -87,7 +90,11 @@ function App() {
                   type={showKey ? 'text' : 'password'}
                   value={apiKey}
                   onChange={(e) => {
-                    setApiKey(e.target.value);
+                    const value = e.target.value;
+                    setSettings((settings) => ({
+                      ...settings,
+                      apiKeys: { ...settings.apiKeys, [provider]: value },
+                    }));
                     setKeyError(false);
                   }}
                   aria-describedby="key-status"
