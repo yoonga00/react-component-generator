@@ -4,6 +4,7 @@ import { isPromptLengthValid, MAX_PROMPT_LENGTH } from '../utils/promptLength';
 interface PromptInputProps {
   onGenerate: (prompt: string) => void;
   isLoading: boolean;
+  history?: readonly string[];
 }
 
 const EXAMPLES = [
@@ -15,12 +16,17 @@ const EXAMPLES = [
   { icon: 'marker', label: '지역 지도', prompt: '픽셀 RPG 지역 지도 UI를 만들어줘. 마을, 던전, 상점 표시를 선택하면 각 장소의 정보를 보여줘.' },
 ];
 
-export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
+export function PromptInput({ onGenerate, isLoading, history = [] }: PromptInputProps) {
   const input = useRef<HTMLTextAreaElement>(null);
   const [prompt, setPrompt] = useState('');
   const isTooLong = !isPromptLengthValid(prompt);
   const trimmedPrompt = prompt.trim();
   const canGenerate = Boolean(trimmedPrompt) && !isTooLong && !isLoading;
+
+  const fillPrompt = (text: string) => {
+    setPrompt(text);
+    input.current?.focus();
+  };
 
   const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault();
@@ -61,6 +67,20 @@ export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
           </button>
         </div>
       </form>
+      {history.length > 0 && (
+        <details className="prompt-history">
+          <summary>프롬프트 히스토리</summary>
+          <ul aria-label="이전 프롬프트">
+            {history.map((previousPrompt) => (
+              <li key={previousPrompt}>
+                <button className="example-button" onClick={() => fillPrompt(previousPrompt)} type="button">
+                  {previousPrompt}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <div className="prompt-examples">
         <h3>제작 예시</h3>
         <ul>
@@ -68,10 +88,7 @@ export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
             <li key={label}>
               <button
                 className="example-button"
-                onClick={() => {
-                  setPrompt(example);
-                  input.current?.focus();
-                }}
+                onClick={() => fillPrompt(example)}
                 type="button"
               >
                 <span className={`recipe-icon recipe-icon--${icon}`} aria-hidden="true" />{label}
