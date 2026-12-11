@@ -22,8 +22,9 @@ function App() {
     anthropic: false,
     google: false,
   });
-  const { components, isLoading, error, generate, removeComponent, clearAll } =
+  const { components, pendingComponent, isLoading, error, generate, removeComponent, clearAll } =
     useComponentGenerator();
+  const results = pendingComponent ? [pendingComponent, ...components] : components;
 
   useEffect(() => {
     fetch('/api/config')
@@ -121,7 +122,7 @@ function App() {
 
         <section className="results-section" aria-labelledby="results-title">
           <div className="results-header">
-            <h2 id="results-title">{components.length ? '제작 결과' : '미리보기'}</h2>
+            <h2 id="results-title">{results.length ? '제작 결과' : '미리보기'}</h2>
             {components.length > 0 && (
               <button type="button" className="btn-clear" onClick={clearAll}>전체 삭제</button>
             )}
@@ -129,30 +130,27 @@ function App() {
 
           {error && <p className="error-banner" role="alert">{error}</p>}
 
-          {components.length === 0 && (
+          {results.length === 0 && (
             <div className="empty-state">
               <div className="workshop-scene" aria-hidden="true" />
               <div className="empty-copy" role="status">
                 <span className="dialogue-mark" aria-hidden="true" />
                 <div>
-                  <h3>{isLoading ? '컴포넌트를 제작하고 있어요' : '무엇을 만들어 볼까요?'}</h3>
-                  <p>{isLoading ? '완성된 컴포넌트는 이곳에서 바로 열어볼 수 있어요.' : '주문서를 채우거나 제작 예시를 골라 시작하세요.'}</p>
+                  <h3>무엇을 만들어 볼까요?</h3>
+                  <p>주문서를 채우거나 제작 예시를 골라 시작하세요.</p>
                 </div>
               </div>
             </div>
           )}
 
-          {isLoading && components.length > 0 && (
-            <p className="loading-message" role="status">새 컴포넌트를 제작하고 있어요.</p>
-          )}
-
-          {components.map((component) => (
+          {results.map((component) => (
             <ComponentCard
               key={component.id}
               component={component}
               onRemove={removeComponent}
               onRegenerate={handleGenerate}
               isLoading={isLoading}
+              isStreaming={component.id === pendingComponent?.id}
             />
           ))}
         </section>
