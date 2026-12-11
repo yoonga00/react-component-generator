@@ -2,9 +2,10 @@ import { useState } from 'react';
 
 interface CodeViewProps {
   code: string;
+  isStreaming: boolean;
 }
 
-export function CodeView({ code }: CodeViewProps) {
+export function CodeView({ code, isStreaming }: CodeViewProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -16,9 +17,13 @@ export function CodeView({ code }: CodeViewProps) {
   return (
     <div className="code-panel">
       <div className="panel-header">
-        <button className="btn-copy" onClick={handleCopy}>
-          {copied ? '코드 복사됨' : '코드 복사'}
-        </button>
+        {isStreaming ? (
+          <span role="status">코드를 받고 있어요.</span>
+        ) : (
+          <button className="btn-copy" onClick={handleCopy}>
+            {copied ? '코드 복사됨' : '코드 복사'}
+          </button>
+        )}
       </div>
       <pre className="code-block" tabIndex={0} aria-label="React 코드">
         <code>{code}</code>

@@ -435,7 +435,6 @@
   cursor: not-allowed;
 }
 
-.loading-message,
 .error-banner {
   margin: 10px 7px;
   padding: 9px 11px;
