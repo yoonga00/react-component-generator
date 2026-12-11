@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { isPromptLengthValid, MAX_PROMPT_LENGTH } from '../utils/promptLength';
 
 interface PromptInputProps {
   onGenerate: (prompt: string) => void;
@@ -17,11 +18,14 @@ const EXAMPLES = [
 export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
   const input = useRef<HTMLTextAreaElement>(null);
   const [prompt, setPrompt] = useState('');
+  const isTooLong = !isPromptLengthValid(prompt);
+  const trimmedPrompt = prompt.trim();
+  const canGenerate = Boolean(trimmedPrompt) && !isTooLong && !isLoading;
 
   const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault();
-    if (prompt.trim() && !isLoading) {
-      onGenerate(prompt.trim());
+    if (canGenerate) {
+      onGenerate(trimmedPrompt);
     }
   };
 
@@ -36,6 +40,8 @@ export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
           onChange={(e) => setPrompt(e.target.value)}
           placeholder="만들고 싶은 UI를 적어주세요. 예를 들면 아이템을 선택해 설명을 읽을 수 있는 인벤토리."
           className="prompt-textarea"
+          aria-invalid={isTooLong || undefined}
+          aria-describedby={isTooLong ? 'prompt-length-error' : undefined}
           rows={4}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.nativeEvent.isComposing) {
@@ -43,9 +49,14 @@ export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
             }
           }}
         />
+        {isTooLong && (
+          <p id="prompt-length-error" className="prompt-error" role="alert">
+            프롬프트를 {MAX_PROMPT_LENGTH}자 이내로 줄여주세요.
+          </p>
+        )}
         <div className="prompt-actions">
           <span className="shortcut"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
-          <button type="submit" className="btn-generate" disabled={!prompt.trim() || isLoading}>
+          <button type="submit" className="btn-generate" disabled={!canGenerate}>
             {isLoading ? '생성 중...' : '컴포넌트 생성'}
           </button>
         </div>

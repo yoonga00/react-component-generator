@@ -104,6 +104,14 @@
   outline: none;
 }
 
+.prompt-error {
+  margin: 0;
+  padding: 0 12px 9px;
+  color: #ffbcaf;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
 .prompt-textarea::placeholder,
 .api-key-field input::placeholder {
   color: #ad9eb8;
